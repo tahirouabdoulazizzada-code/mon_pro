@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiches de Révision — Sécurité & XML</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #13161e;
+    --border: #1e2230;
+    --accent-sec: #e05a3a;
+    --accent-xml: #3aa8e0;
+    --accent-gold: #d4a843;
+    --text: #e8eaf0;
+    --text-muted: #7a8099;
+    --code-bg: #0d1117;
+    --green: #4ade80;
+    --purple: #a78bfa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a1f35 0%, var(--bg) 70%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.02) 39px, rgba(255,255,255,0.02) 40px);
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 span.sec { color: var(--accent-sec); }
+  .hero h1 span.xml { color: var(--accent-xml); }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 600px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    border: 1px solid;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .pill.red { border-color: var(--accent-sec); color: var(--accent-sec); }
+  .pill.blue { border-color: var(--accent-xml); color: var(--accent-xml); }
+  .pill:hover { opacity: 0.7; transform: translateY(-1px); }
+
+  /* LAYOUT */
+  .wrapper { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  /* MATIÈRE HEADER */
+  .matiere-header {
+    padding: 5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .matiere-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .matiere-badge.red { background: rgba(224,90,58,0.15); color: var(--accent-sec); border: 1px solid rgba(224,90,58,0.3); }
+  .matiere-badge.blue { background: rgba(58,168,224,0.15); color: var(--accent-xml); border: 1px solid rgba(58,168,224,0.3); }
+
+  .matiere-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .matiere-meta {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* CHAPTER CARDS */
+  .chapters-grid {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 4rem;
+  }
+
+  .chapter {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .chapter:hover { border-color: #2e3450; }
+
+  .chapter-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 2rem 2rem 1.5rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ch-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+    opacity: 0.15;
+    flex-shrink: 0;
+    min-width: 60px;
+  }
+  .red .ch-num { color: var(--accent-sec); opacity: 0.4; }
+  .blue .ch-num { color: var(--accent-xml); opacity: 0.4; }
+
+  .ch-meta { flex: 1; }
+
+  .ch-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .ch-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .ch-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .ch-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    margin-top: 0.25rem;
+  }
+
+  .chapter.open .ch-toggle {
+    transform: rotate(45deg);
+    border-color: #3a4060;
+  }
+
+  .chapter-body {
+    display: none;
+    padding: 0 2rem 2rem 5.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .chapter.open .chapter-body { display: block; }
+
+  /* CONTENT STYLES */
+  .section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 1.8rem 0 0.8rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .key-point {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .key-point:last-child { border-bottom: none; }
+
+  .kp-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    margin-top: 0.2rem;
+  }
+  .red .kp-icon { background: rgba(224,90,58,0.2); color: var(--accent-sec); }
+  .blue .kp-icon { background: rgba(58,168,224,0.2); color: var(--accent-xml); }
+
+  .kp-text { font-size: 0.95rem; color: var(--text); }
+  .kp-text strong { color: var(--accent-gold); font-weight: 600; }
+
+  /* DEFINITION BOXES */
+  .def-box {
+    background: var(--code-bg);
+    border-left: 3px solid;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .def-box.red { border-color: var(--accent-sec); }
+  .def-box.blue { border-color: var(--accent-xml); }
+  .def-box.gold { border-color: var(--accent-gold); }
+  .def-box.green { border-color: var(--green); }
+  .def-box.purple { border-color: var(--purple); }
+
+  .def-term {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent-gold);
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+
+  .def-text { font-size: 0.9rem; color: #c0c8e0; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 0.8rem 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: #8dd3c7;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.6;
+  }
+
+  .code-block .tag { color: #fb8072; }
+  .code-block .attr { color: #80b1d3; }
+  .code-block .val { color: #b3de69; }
+  .code-block .comment { color: #5a6080; font-style: italic; }
+  .code-block .kw { color: #fdb462; }
+
+  /* SCHEMA TABLE */
+  .schema-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 1rem 0;
+  }
+  .schema-table th {
+    background: rgba(255,255,255,0.04);
+    padding: 0.5rem 0.8rem;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-table td {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: top;
+  }
+  .schema-table td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent-xml);
+  }
+
+  /* PILLARS */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .pillar {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .pillar-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .pillar-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-gold);
+    margin-bottom: 0.3rem;
+  }
+  .pillar-desc { font-size: 0.8rem; color: var(--text-muted); }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    background: var(--code-bg);
+    padding: 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .flow-step {
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .flow-step.highlight-red { background: rgba(224,90,58,0.2); color: var(--accent-sec); }
+  .flow-step.highlight-blue { background: rgba(58,168,224,0.2); color: var(--accent-xml); }
+  .flow-step.highlight-gold { background: rgba(212,168,67,0.2); color: var(--accent-gold); }
+  .flow-arrow { color: var(--text-muted); font-size: 1rem; }
+
+  /* TAG CLOUD */
+  .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+  .tag {
+    padding: 0.25rem 0.65rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    border: 1px solid;
+  }
+  .tag.red { border-color: rgba(224,90,58,0.4); color: var(--accent-sec); background: rgba(224,90,58,0.08); }
+  .tag.blue { border-color: rgba(58,168,224,0.4); color: var(--accent-xml); background: rgba(58,168,224,0.08); }
+  .tag.gold { border-color: rgba(212,168,67,0.4); color: var(--accent-gold); background: rgba(212,168,67,0.08); }
+  .tag.green { border-color: rgba(74,222,128,0.4); color: var(--green); background: rgba(74,222,128,0.08); }
+  .tag.purple { border-color: rgba(167,139,250,0.4); color: var(--purple); background: rgba(167,139,250,0.08); }
+
+  /* ALERT BOX */
+  .alert {
+    display: flex;
+    gap: 0.8rem;
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    margin: 0.8rem 0;
+    font-size: 0.88rem;
+  }
+  .alert.warning { background: rgba(212,168,67,0.1); border: 1px solid rgba(212,168,67,0.2); color: #e8d090; }
+  .alert.info { background: rgba(58,168,224,0.1); border: 1px solid rgba(58,168,224,0.2); color: #90c8e8; }
+  .alert.success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.2); color: #90e8a8; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+  }
+
+  /* SEPARATOR */
+  .sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 1rem 0;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .chapter-body { padding-left: 1.5rem; }
+    .pillars { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-label">Université de Boumerdes · Fiches de Révision 2024/2025</div>
+  <h1><span class="sec">Sécurité</span> &amp; <span class="xml">XML</span></h1>
+  <p class="hero-sub">Résumés structurés des cours de Sécurité Informatique (Dr RIAHLA) et Données Semi-Structurées (Prof. Boustil)</p>
+  <div class="nav-pills">
+    <a href="#securite" class="pill red">🔐 Sécurité Informatique</a>
+    <a href="#xml" class="pill blue">📄 Données Semi-Structurées</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ════════════════════════════════ SECURITÉ ════════════════════════════════ -->
+<section id="securite">
+<div class="wrapper">
+  <div class="matiere-header">
+    <div class="matiere-badge red">● Matière 1</div>
+    <div class="matiere-title">Sécurité Informatique</div>
+    <div class="matiere-meta">Dr RIAHLA · Université de Boumerdes · Université de Limoges · 2020</div>
+  </div>
+
+  <div class="chapters-grid">
+
+    <!-- CH01 SECU -->
+    <div class="chapter red" id="ch-sec1">
+      <div class="chapter-header" onclick="toggle(this)">
+        <div class="ch-num">01</div>
+        <div class="ch-meta">
+          <div class="ch-label">Chapitre 1 · 88 pages</div>
+          <div class="ch-title">Introduction à la Sécurité Informatique</div>
+          <div class="ch-desc">Généralités, menaces, protections et gestion de la sécurité</div>
+        </div>
+        <div class="ch-toggle">+</div>
+      </div>
+      <div class="chapter-body">
+
+        <div class="section-title">🎯 Programme en 4 grandes parties</div>
+        <div class="pillars">
+          <div class="pillar">
+            <div class="pillar-icon">🏗️</div>
+            <div class="pillar-name">Introduction</div>
+            <div class="pillar-desc">Généralités, historiques, objectifs, politique de sécurité</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">⚠️</div>
+            <div class="pillar-name">Menaces</div>
+            <div class="pillar-desc">Virus, vulnérabilités, attaques réseaux, espionnage</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🛡️</div>
+            <div class="pillar-name">Protections</div>
+            <div class="pillar-desc">Antivirus, firewall, VPN, authentification, IDS</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">⚙️</div>
+            <div class="pillar-name">Gestion</div>
+            <div class="pillar-desc">Politique de sécurité, normes ISO, audit</div>
+          </div>
+        </div>
+
+        <div class="section-title">🔑 Exigences fondamentales (modèle DICP)</div>
+        <div class="pillars">
+          <div class="pillar">
+            <div class="pillar-icon">🔏</div>
+            <div class="pillar-name">Disponibilité</div>
+            <div class="pillar-desc">Le système doit être accessible aux utilisateurs autorisés quand ils en ont besoin</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🔒</div>
+            <div class="pillar-name">Intégrité</div>
+            <div class="pillar-desc">Les données ne doivent pas être altérées ou modifiées sans autorisation</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">🤫</div>
+            <div class="pillar-name">Confidentialité</div>
+            <div class="pillar-desc">L'information ne doit être accessible qu'aux personnes autorisées</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar-icon">✅</div>
+            <div class="pillar-name">Preuve (Non-répudiation)</div>
+            <div class="pillar-desc">Garantir qu'une action ne peut être niée après coup</div>
+          </div>
+        </div>
+
+        <div class="section-title">⚠️ Types de menaces et vulnérabilités</div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Virus</strong> : Programme malveillant qui se copie lui-même et infecte d'autres fichiers pour se propager</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Ver (Worm)</strong> : Programme auto-réplicant qui se propage seul via le réseau sans intervention humaine</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Cheval de Troie (Trojan)</strong> : Programme apparemment légitime qui cache une fonction malveillante</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Vulnérabilités applicatives</strong> : Failles dans le code des logiciels exploitées par des attaquants</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>DDoS (Distributed Denial of Service)</strong> : Attaque massive qui sature un serveur depuis de nombreuses machines — ex: attaque de 2000 contre eBay, CNN, Amazon</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Espionnage / Sniffing</strong> : Interception passive du trafic réseau pour capturer des données sensibles</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Ingénierie sociale</strong> : Manipulation psychologique des utilisateurs pour obtenir des informations confidentielles</div>
+        </div>
+
+        <div class="section-title">🛡️ Mécanismes de protection</div>
+        <div class="tags">
+          <span class="tag red">Antivirus</span>
+          <span class="tag red">Pare-feu (Firewall)</span>
+          <span class="tag red">VPN</span>
+          <span class="tag red">IDS (Intrusion Detection)</span>
+          <span class="tag red">Authentification</span>
+          <span class="tag red">Cryptographie</span>
+          <span class="tag red">Proxy</span>
+          <span class="tag red">Formation utilisateurs</span>
+        </div>
+        <div class="def-box red">
+          <div class="def-term">FIREWALL</div>
+          <div class="def-text">Dispositif qui filtre le trafic réseau selon des règles définies. Il peut fonctionner en mode <strong>filtrage de paquets</strong> (niveau réseau), <strong>proxy</strong> (niveau application) ou <strong>translation d'adresses (NAT)</strong>.</div>
+        </div>
+
+        <div class="def-box red">
+          <div class="def-term">VPN — Virtual Private Network</div>
+          <div class="def-text">Tunnel chiffré créé sur un réseau public (Internet) pour sécuriser les communications entre deux points comme s'ils étaient sur un réseau privé.</div>
+        </div>
+
+        <div class="def-box red">
+          <div class="def-term">IDS — Intrusion Detection System</div>
+          <div class="def-text">Système qui surveille le réseau et les hôtes à la recherche d'activités suspectes et génère des alertes en cas de détection d'intrusion.</div>
+        </div>
+
+        <div class="section-title">⚙️ Gestion de la sécurité</div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Politique de sécurité</strong> : Document qui définit les règles, procédures et mesures de sécurité d'une organisation (quoi protéger, contre quoi, comment)</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Audit de sécurité</strong> : Évaluation systématique de la sécurité d'un système pour identifier les vulnérabilités et vérifier la conformité aux politiques</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Normes ISO</strong> : Standards internationaux (ex: ISO 27001) définissant les bonnes pratiques en gestion de la sécurité de l'information</div>
+        </div>
+
+        <div class="alert warning">
+          💡 <strong>À retenir :</strong> Un système d'information est défini par l'ensemble des données et ressources matérielles/logicielles permettant de stocker et faire circuler l'information. Sa sécurisation est un enjeu majeur.
+        </div>
+      </div>
+    </div>
+
+    <!-- CH02-03 SECU CRYPTO -->
+    <div class="chapter red" id="ch-sec2">
+      <div class="chapter-header" onclick="toggle(this)">
+        <div class="ch-num">02</div>
+        <div class="ch-meta">
+          <div class="ch-label">Chapitres 2 &amp; 3 · 107 pages</div>
+          <div class="ch-title">Cryptographie</div>
+          <div class="ch-desc">Historique, chiffrement symétrique/asymétrique, signatures numériques et applications</div>
+        </div>
+        <div class="ch-toggle">+</div>
+      </div>
+      <div class="chapter-body">
+
+        <div class="section-title">📜 Historique &amp; Définitions</div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Origine</strong> : Jules César chiffrait ses messages en décalant chaque lettre de 3 positions (A→D, B→E…). C'est le premier exemple connu de chiffrement par substitution.</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Stéganographie</strong> : Technique consistant à cacher un message au sein d'un autre support (image, texte) pour le rendre invisible — différente de la cryptographie</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Cryptographie</strong> : Modification de l'information selon une méthode préétablie pour la rendre incompréhensible — deux catégories : <strong>transposition</strong> et <strong>substitution</strong></div>
+        </div>
+
+        <div class="section-title">📘 Vocabulaire fondamental</div>
+        <div class="def-box gold">
+          <div class="def-term">Message clair M</div>
+          <div class="def-text">Message original n'ayant subi aucune modification. C'est le texte en clair avant chiffrement.</div>
+        </div>
+        <div class="def-box gold">
+          <div class="def-term">Clé</div>
+          <div class="def-text">Information secrète permettant de chiffrer et/ou de déchiffrer un message. Sans la clé, le message reste illisible.</div>
+        </div>
+        <div class="def-box gold">
+          <div class="def-term">Chiffrement : C = E(M, Ke)</div>
+          <div class="def-text">Fonction de transformation du message M en cryptogramme C à l'aide d'une clé de chiffrement Ke.</div>
+        </div>
+        <div class="def-box gold">
+          <div class="def-term">Déchiffrement : M = D(C, Kd)</div>
+          <div class="def-text">Fonction inverse permettant de retrouver le message clair M à partir du cryptogramme C et d'une clé de déchiffrement Kd.</div>
+        </div>
+        <div class="def-box gold">
+          <div class="def-term">Cryptanalyse</div>
+          <div class="def-text">Étude des informations cryptées afin d'en découvrir le secret (casser le chiffrement). La <strong>cryptologie</strong> = cryptographie + cryptanalyse.</div>
+        </div>
+
+        <div class="flow">
+          <span class="flow-step highlight-gold">Message clair M</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Chiffrement E(M, Ke)</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-red">Cryptogramme C</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Déchiffrement D(C, Kd)</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-gold">Message clair M</span>
+        </div>
+
+        <div class="section-title">🗝️ Chiffrement de César (exemple classique)</div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Principe</strong> : décalage de k positions dans l'alphabet</div>
+        </div>
+        <div class="code-block"><span class="comment">-- Formules --</span>
+<span class="kw">Chiffrement</span> : C = (M + k) mod 26
+<span class="kw">Déchiffrement</span>: M = (C − k) mod 26
+
+<span class="comment">-- Exemple avec k=3 --</span>
+Clair  : CRYPTOGRAPHIE
+Chiffré: FUBSWRJUDSKLH
+
+<span class="comment">-- Faiblesse : seulement 26 clés possibles ! --</span></div>
+        <div class="alert warning">⚠️ La substitution aléatoire résout ce problème : 400 000 000 000 000 000 000 000 000 clés possibles → impossible à casser par force brute !</div>
+
+        <div class="section-title">🔄 Cryptographie Symétrique</div>
+        <div class="def-box red">
+          <div class="def-term">Principe — Clé secrète partagée</div>
+          <div class="def-text">Alice et Bob utilisent <strong>la même clé</strong> pour chiffrer et déchiffrer. La clé doit être échangée de manière sécurisée au préalable (problème de distribution des clés).</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>DES (Data Encryption Standard)</strong> : Algorithme de 1977, clé de 56 bits — considéré aujourd'hui comme trop faible (cassable en quelques heures)</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>3DES (Triple DES)</strong> : Application de DES 3 fois avec 2 ou 3 clés différentes pour augmenter la sécurité</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>AES (Advanced Encryption Standard)</strong> : Standard actuel, clés de 128/192/256 bits, très sécurisé et rapide — algorithme de référence</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Avantages</strong> : rapide, efficace pour de gros volumes de données</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Inconvénient</strong> : problème de distribution des clés, nécessite un canal sécurisé pour l'échange de la clé</div>
+        </div>
+
+        <div class="section-title">🔑 Cryptographie Asymétrique (Clé Publique)</div>
+        <div class="def-box red">
+          <div class="def-term">Principe — Paire de clés</div>
+          <div class="def-text">Chaque utilisateur possède <strong>deux clés liées mathématiquement</strong> : une clé publique (diffusée librement) et une clé privée (gardée secrète). Ce qui est chiffré avec l'une ne peut être déchiffré qu'avec l'autre.</div>
+        </div>
+        <div class="flow">
+          <span class="flow-step">Message M</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-blue">Chiffrement avec clé publique de Bob</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-red">Cryptogramme</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-gold">Déchiffrement avec clé privée de Bob</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Message M</span>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>RSA</strong> : L'algorithme le plus utilisé, basé sur la difficulté de factoriser de grands nombres. Clés de 1024, 2048 ou 4096 bits.</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Avantage</strong> : résout le problème de distribution des clés (la clé publique peut être envoyée sans risque)</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Inconvénient</strong> : beaucoup plus lent que le chiffrement symétrique</div>
+        </div>
+
+        <div class="section-title">🔀 Cryptage Hybride (solution pratique)</div>
+        <div class="def-box red">
+          <div class="def-term">Principe combiné</div>
+          <div class="def-text">On utilise l'asymétrique pour échanger une clé de session, puis le symétrique (rapide) pour chiffrer les données. C'est le fonctionnement de HTTPS/TLS.</div>
+        </div>
+        <div class="flow">
+          <span class="flow-step highlight-gold">Générer clé symétrique (session)</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-blue">Chiffrer la clé avec RSA (asymétrique)</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step highlight-red">Envoyer</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">Chiffrer données avec AES (symétrique)</span>
+        </div>
+
+        <div class="section-title">✍️ Signature Numérique &amp; Certificats</div>
+        <div class="def-box red">
+          <div class="def-term">Signature Numérique</div>
+          <div class="def-text">Mécanisme garantissant l'<strong>authenticité</strong> et l'<strong>intégrité</strong> d'un message. Alice chiffre un condensé (hash) du message avec sa <strong>clé privée</strong> → seule sa clé publique peut vérifier.</div>
+        </div>
+        <div class="def-box red">
+          <div class="def-term">Certificat Numérique (X.509)</div>
+          <div class="def-text">Document électronique signé par une Autorité de Certification (CA) qui associe une identité à une clé publique. Garantit que la clé publique appartient bien à son propriétaire.</div>
+        </div>
+        <div class="def-box red">
+          <div class="def-term">PKI — Infrastructure à Clés Publiques</div>
+          <div class="def-text">Ensemble de politiques, procédures et systèmes permettant de gérer les certificats numériques et les paires de clés. Inclut les CA (Certificate Authorities), les RA et les CRL.</div>
+        </div>
+        <div class="def-box red">
+          <div class="def-term">Fonction de Hachage (Hash)</div>
+          <div class="def-text">Fonction mathématique à sens unique produisant un résumé (empreinte) de taille fixe à partir d'un message. MD5 (128 bits), SHA-1 (160 bits), SHA-256 (256 bits). <strong>Toute modification du message change le hash.</strong></div>
+        </div>
+
+        <div class="section-title">🌐 Applications de la cryptographie</div>
+        <div class="tags">
+          <span class="tag red">HTTPS / TLS / SSL</span>
+          <span class="tag red">SSH</span>
+          <span class="tag red">VPN (IPSec)</span>
+          <span class="tag red">PGP (email)</span>
+          <span class="tag red">S/MIME</span>
+          <span class="tag red">Signature de code</span>
+          <span class="tag red">Cartes bancaires</span>
+          <span class="tag red">Vote électronique</span>
+        </div>
+        <div class="alert info">
+          🔒 <strong>SSL/TLS</strong> sécurise les communications web (HTTPS). Il utilise le chiffrement hybride : RSA pour l'échange de clés + AES pour les données. TLS 1.3 est la version actuelle la plus sécurisée.
+        </div>
+
+        <div class="sep"></div>
+        <div class="alert success">
+          ✅ <strong>Récap comparatif :</strong> Symétrique = rapide, même clé, problème de distribution | Asymétrique = lent, deux clés, résout la distribution | Hybride = le meilleur des deux mondes (utilisé en pratique)
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end chapters-grid sec -->
+</div>
+</section>
+
+<!-- ════════════════════════════════ XML ════════════════════════════════ -->
+<section id="xml">
+<div class="wrapper">
+  <div class="matiere-header">
+    <div class="matiere-badge blue">● Matière 2</div>
+    <div class="matiere-title">Données Semi-Structurées</div>
+    <div class="matiere-meta">Prof. Amel Boustil · Université M'Hamed Bougara de Boumerdes · 2021</div>
+  </div>
+
+  <div class="chapters-grid">
+
+    <!-- CH01 XML DTD -->
+    <div class="chapter blue" id="ch-xml1">
+      <div class="chapter-header" onclick="toggle(this)">
+        <div class="ch-num">01</div>
+        <div class="ch-meta">
+          <div class="ch-label">Chapitre 1 · 103 pages</div>
+          <div class="ch-title">XML, DTD et Namespace</div>
+          <div class="ch-desc">Structure XML, déclaration d'éléments, attributs, entités, espaces de noms</div>
+        </div>
+        <div class="ch-toggle">+</div>
+      </div>
+      <div class="chapter-body">
+
+        <div class="section-title">📖 Qu'est-ce que XML ?</div>
+        <div class="def-box blue">
+          <div class="def-term">XML — eXtensible Markup Language</div>
+          <div class="def-text">Langage de balisage dérivé de SGML qui <strong>sépare le contenu de sa présentation</strong>. Contrairement à HTML (orienté affichage), XML est orienté structure et données. Les balises sont définies par l'utilisateur (extensible).</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Semi-structuré</strong> : Les documents XML peuvent obéir à une même structure générale hiérarchique tout en variant dans les détails — ni totalement structuré (BDD relationnelle) ni non structuré (texte libre)</div>
+        </div>
+
+        <div class="section-title">🌳 Structure d'un document XML</div>
+        <div class="code-block"><span class="tag">&lt;?</span><span class="kw">xml version</span>=<span class="val">"1.0"</span> <span class="kw">encoding</span>=<span class="val">"UTF-8"</span><span class="tag">?&gt;</span>   <span class="comment">&lt;!-- Prologue obligatoire --&gt;</span>
+
+<span class="tag">&lt;livres&gt;</span>                                         <span class="comment">&lt;!-- Élément racine (unique) --&gt;</span>
+  <span class="tag">&lt;livre</span> <span class="attr">id</span>=<span class="val">"001"</span><span class="tag">&gt;</span>                            <span class="comment">&lt;!-- Attribut --&gt;</span>
+    <span class="tag">&lt;titre&gt;</span>XML pour les nuls<span class="tag">&lt;/titre&gt;</span>
+    <span class="tag">&lt;auteur&gt;</span>Jean Dupont<span class="tag">&lt;/auteur&gt;</span>
+    <span class="tag">&lt;prix</span> <span class="attr">devise</span>=<span class="val">"EUR"</span><span class="tag">&gt;</span>29.90<span class="tag">&lt;/prix&gt;</span>
+  <span class="tag">&lt;/livre&gt;</span>
+<span class="tag">&lt;/livres&gt;</span></div>
+
+        <div class="section-title">📐 Règles d'un document XML bien formé</div>
+        <div class="key-point">
+          <div class="kp-icon">1</div>
+          <div class="kp-text">Un seul élément <strong>racine</strong> qui contient tous les autres</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">2</div>
+          <div class="kp-text">Toutes les balises doivent être <strong>correctement fermées</strong> : <code>&lt;br/&gt;</code> ou <code>&lt;br&gt;&lt;/br&gt;</code></div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">3</div>
+          <div class="kp-text">Les balises doivent être <strong>correctement imbriquées</strong> (pas de chevauchement)</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">4</div>
+          <div class="kp-text">Les valeurs d'attributs doivent être entre <strong>guillemets</strong></div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">5</div>
+          <div class="kp-text">XML est <strong>sensible à la casse</strong> : &lt;Titre&gt; ≠ &lt;titre&gt;</div>
+        </div>
+
+        <div class="section-title">📋 DTD — Document Type Definition</div>
+        <div class="def-box blue">
+          <div class="def-term">Rôle de la DTD</div>
+          <div class="def-text">La DTD définit la <strong>grammaire</strong> d'un document XML : quels éléments existent, comment ils s'imbriquent, quels attributs ils possèdent. Un document XML conforme à sa DTD est dit <strong>valide</strong>.</div>
+        </div>
+        <div class="code-block"><span class="comment">&lt;!-- Déclaration DTD interne --&gt;</span>
+<span class="tag">&lt;!DOCTYPE</span> livres [
+  <span class="tag">&lt;!ELEMENT</span> livres (livre+)<span class="tag">&gt;</span>           <span class="comment">&lt;!-- + = un ou plusieurs --&gt;</span>
+  <span class="tag">&lt;!ELEMENT</span> livre (titre, auteur, prix)<span class="tag">&gt;</span>
+  <span class="tag">&lt;!ELEMENT</span> titre (#PCDATA)<span class="tag">&gt;</span>            <span class="comment">&lt;!-- Texte quelconque --&gt;</span>
+  <span class="tag">&lt;!ELEMENT</span> auteur (#PCDATA)<span class="tag">&gt;</span>
+  <span class="tag">&lt;!ELEMENT</span> prix (#PCDATA)<span class="tag">&gt;</span>
+  <span class="tag">&lt;!ATTLIST</span> livre id CDATA #REQUIRED<span class="tag">&gt;</span>  <span class="comment">&lt;!-- Attribut obligatoire --&gt;</span>
+  <span class="tag">&lt;!ATTLIST</span> prix devise CDATA #IMPLIED<span class="tag">&gt;</span>  <span class="comment">&lt;!-- Attribut optionnel --&gt;</span>
+]<span class="tag">&gt;</span></div>
+
+        <div class="section-title">📊 Opérateurs DTD</div>
+        <table class="schema-table">
+          <tr><th>Opérateur</th><th>Signification</th><th>Exemple</th></tr>
+          <tr><td>(A, B)</td><td>A puis B (séquence)</td><td>(nom, prénom)</td></tr>
+          <tr><td>(A | B)</td><td>A ou B (choix)</td><td>(livre | article)</td></tr>
+          <tr><td>?</td><td>0 ou 1 fois (optionnel)</td><td>prénom?</td></tr>
+          <tr><td>*</td><td>0 ou plusieurs fois</td><td>auteur*</td></tr>
+          <tr><td>+</td><td>1 ou plusieurs fois</td><td>item+</td></tr>
+          <tr><td>#PCDATA</td><td>Contenu textuel</td><td>(#PCDATA)</td></tr>
+          <tr><td>EMPTY</td><td>Élément vide</td><td>&lt;br/&gt;</td></tr>
+          <tr><td>ANY</td><td>Contenu quelconque</td><td>ANY</td></tr>
+        </table>
+
+        <div class="section-title">🏷️ Namespace (Espace de noms)</div>
+        <div class="def-box blue">
+          <div class="def-term">Pourquoi les Namespaces ?</div>
+          <div class="def-text">Éviter les conflits quand on mélange des vocabulaires XML différents dans un même document. Exemple : <code>&lt;table&gt;</code> peut désigner une table HTML ou une table de BD.</div>
+        </div>
+        <div class="code-block"><span class="comment">&lt;!-- Déclaration d'un namespace --&gt;</span>
+<span class="tag">&lt;racine</span>
+  <span class="attr">xmlns:html</span>=<span class="val">"http://www.w3.org/1999/xhtml"</span>
+  <span class="attr">xmlns:bd</span>=<span class="val">"http://exemple.com/base-de-données"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;html:table&gt;</span>...<span class="tag">&lt;/html:table&gt;</span>   <span class="comment">&lt;!-- Table HTML --&gt;</span>
+  <span class="tag">&lt;bd:table&gt;</span>...<span class="tag">&lt;/bd:table&gt;</span>       <span class="comment">&lt;!-- Table de BD --&gt;</span>
+
+<span class="tag">&lt;/racine&gt;</span></div>
+
+        <div class="alert info">
+          💡 <strong>Bien formé vs Valide :</strong> Un document bien formé respecte la syntaxe XML de base. Un document valide est bien formé ET conforme à sa DTD ou XML Schema.
+        </div>
+      </div>
+    </div>
+
+    <!-- CH02 XML SCHEMA -->
+    <div class="chapter blue" id="ch-xml2">
+      <div class="chapter-header" onclick="toggle(this)">
+        <div class="ch-num">02</div>
+        <div class="ch-meta">
+          <div class="ch-label">Chapitre 2 · 60 pages</div>
+          <div class="ch-title">XML Schema (XSD)</div>
+          <div class="ch-desc">Alternative aux DTD : types de données, types simples, types complexes, validation</div>
+        </div>
+        <div class="ch-toggle">+</div>
+      </div>
+      <div class="chapter-body">
+
+        <div class="section-title">🔧 Pourquoi XML Schema ? Limites des DTD</div>
+        <div class="key-point">
+          <div class="kp-icon">✗</div>
+          <div class="kp-text">Les DTD ne sont <strong>pas en format XML</strong> : nécessitent un outil différent pour être exploitées</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">✗</div>
+          <div class="kp-text">Les DTD ne permettent <strong>pas de typer les données</strong> : impossible de distinguer entier, décimal, date, chaîne…</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">✗</div>
+          <div class="kp-text">Les DTD <strong>ne supportent pas les namespaces</strong> pour importer des définitions extérieures</div>
+        </div>
+        <div class="alert success">✅ XML Schema résout tous ces problèmes : il est lui-même en XML, supporte les types de données riches et les namespaces.</div>
+
+        <div class="section-title">🏗️ Structure d'un XML Schema (XSD)</div>
+        <div class="code-block"><span class="comment">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="tag">&lt;xsd:schema</span>
+  <span class="attr">xmlns:xsd</span>=<span class="val">"http://www.w3.org/2001/XMLSchema"</span>
+  <span class="attr">elementFormDefault</span>=<span class="val">"qualified"</span><span class="tag">&gt;</span>
+
+  <span class="comment">&lt;!-- Déclaration de l'élément racine --&gt;</span>
+  <span class="tag">&lt;xsd:element</span> <span class="attr">name</span>=<span class="val">"livres"</span> <span class="attr">type</span>=<span class="val">"TypeLivres"</span><span class="tag">/&gt;</span>
+
+  <span class="comment">&lt;!-- Définition d'un type complexe --&gt;</span>
+  <span class="tag">&lt;xsd:complexType</span> <span class="attr">name</span>=<span class="val">"TypeLivres"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;xsd:sequence&gt;</span>
+      <span class="tag">&lt;xsd:element</span> <span class="attr">name</span>=<span class="val">"livre"</span> <span class="attr">type</span>=<span class="val">"TypeLivre"</span>
+                   <span class="attr">minOccurs</span>=<span class="val">"1"</span> <span class="attr">maxOccurs</span>=<span class="val">"unbounded"</span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;/xsd:sequence&gt;</span>
+  <span class="tag">&lt;/xsd:complexType&gt;</span>
+
+<span class="tag">&lt;/xsd:schema&gt;</span></div>
+
+        <div class="section-title">📦 Types de données XSD</div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Types simples</strong> (xsd:simpleType) : éléments qui ne contiennent que du texte, sans sous-éléments ni attributs</div>
+        </div>
+        <div class="key-point">
+          <div class="kp-icon">▶</div>
+          <div class="kp-text"><strong>Types complexes</strong> (xsd:complexType) : éléments qui contiennent d'autres éléments et/ou des attributs</div>
+        </div>
+
+        <div class="section-title">📝 Types simples prédéfinis</div>
+        <table class="schema-table">
+          <tr><th>Type XSD</th><th>Description</th><th>Exemple</th></tr>
+          <tr><td>xsd:string</td><td>Chaîne de caractères</td><td>"Bonjour"</td></tr>
+          <tr><td>xsd:integer</td><td>Nombre entier</td><td>42</td></tr>
+          <tr><td>xsd:decimal</td><td>Nombre décimal</td><td>3.14</td></tr>
+          <tr><td>xsd:boolean</td><td>Booléen</td><td>true / false</td></tr>
+          <tr><td>xsd:date</td><td>Date (YYYY-MM-DD)</td><td>2024-01-15</td></tr>
+          <tr><td>xsd:dateTime</td><td>Date et heure</td><td>2024-01-15T10:30:00</td></tr>
+          <tr><td>xsd:float</td><td>Nombre flottant</td><td>1.5e3</td></tr>
+          <tr><td>xsd:anyURI</td><td>URI/URL</td><td>http://example.com</td></tr>
+        </table>
+
+        <div class="section-title">🔗 Types simples dérivés (restrictions)</div>
+        <div class="code-block"><span class="comment">&lt;!-- Créer un type dérivé avec contraintes --&gt;</span>
+<span class="tag">&lt;xsd:simpleType</span> <span class="attr">name</span>=<span class="val">"AgeType"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;xsd:restriction</span> <span class="attr">base</span>=<span class="val">"xsd:integer"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;xsd:minInclusive</span> <span class="attr">value</span>=<span class="val">"0"</span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;xsd:maxInclusive</span> <span class="attr">value</span>=<span class="val">"150"</span><span class="tag">/&gt;</span>
+  <span class="tag">&lt;/xsd:restriction&gt;</span>
+<span class="tag">&lt;/xsd:simpleType&gt;</span>
+
+<span class="comment">&lt;!-- Type avec énumération --&gt;</span>
+<span class="tag">&lt;xsd:simpleType</span> <span class="attr">name</span>=<span class="val">"SaisonType"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;xsd:restriction</span> <span class="attr">base</span>=<span class="val">"xsd:string"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;xsd:enumeration</span> <span class="attr">value</span>=<span class="val">"printemps"</span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;xsd:enumeration</span> <span class="attr">value</span>=<span class="val">"été"</span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;xsd:enumeration</span> <span class="attr">value</span>=<span class="val">"automne"</span><span class="tag">/&gt;</span>
+    <span class="tag">&lt;xsd:enumeration</span> <span class="attr">value</span>=<span class="val">"hiver"</span><span class="tag">/&gt;</span>
+  <span class="tag">&lt;/xsd:restriction&gt;</span>
+<span class="tag">&lt;/xsd:simpleType&gt;</span></div>
+
+        <div class="section-title">🧩 Types complexes — Indicateurs d'ordre</div>
+        <table class="schema-table">
+          <tr><th>Indicateur</th><th>Équivalent DTD</th><th>Signification</th></tr>
+          <tr><td>xsd:sequence</td><td>(A, B, C)</td><td>Éléments dans l'ordre indiqué</td></tr>
+          <tr><td>xsd:choice</td><td>(A | B | C)</td><td>Un seul parmi les éléments</td></tr>
+          <tr><td>xsd:all</td><td>—</td><td>Tous les éléments, dans n'importe quel ordre</td></tr>
+          <tr><td>minOccurs</td><td>?, * ou +</td><td>Occurrences minimum (0 ou 1)</td></tr>
+          <tr><td>maxOccurs</td><td>?, * ou +</td><td>Occurrences maximum (entier ou "unbounded")</td></tr>
+        </table>
+
+        <div class="section-title">✅ Validation (liaison XML ↔ XSD)</div>
+        <div class="code-block"><span class="comment">&lt;!-- Lier un fichier XML à son schéma XSD --&gt;</span>
+<span class="tag">&lt;livres</span>
+  <span class="attr">xmlns:xsi</span>=<span class="val">"http://www.w3.org/2001/XMLSchema-instance"</span>
+  <span class="attr">xsi:noNamespaceSchemaLocation</span>=<span class="val">"livres.xsd"</span><span class="tag">&gt;</span>
+  ...
+<span class="tag">&lt;/livres&gt;</span></div>
+
+        <div class="alert info">
+          💡 Un document XML lié à un XSD est appelé <strong>instance document</strong>. La validation vérifie que le document est conforme au schéma.
+        </div>
+      </div>
+    </div>
+
+    <!-- CH03 XPATH -->
+    <div class="chapter blue" id="ch-xml3">
+      <div class="chapter-header" onclick="toggle(this)">
+        <div class="ch-num">03</div>
+        <div class="ch-meta">
+          <div class="ch-label">Chapitre 3 · 81 pages</div>
+          <div class="ch-title">XPath</div>
+          <div class="ch-desc">Langage de navigation dans l'arbre XML : axes, filtres, prédicats</div>
+        </div>
+        <div class="ch-toggle">+</div>
+      </div>
+      <div class="chapter-body">
+
+        <div class="section-title">🔍 Qu'est-ce que XPath ?</div>
+        <div class="def-box blue">
+          <div class="def-term">XPath — XML Path Language</div>
+          <div class="def-text">Langage <strong>non-XML</strong> de parcours et de navigation dans l'arbre XML. Il permet de sélectionner des nœuds, sous-arbres, attributs et valeurs dans un document XML. XPath est la brique de base de XSLT, XQuery, XLink, XPointer…</div>
+        </div>
+
+        <div class="section-title">🌳 Modèle de données : types de nœuds</div>
+        <div class="tags">
+          <span class="tag blue">Racine (/)</span>
+          <span class="tag blue">Élément</span>
+          <span class="tag blue">Attribut (@)</span>
+          <span class="tag blue">Texte</span>
+          <span class="tag blue">Commentaire</span>
+          <span class="tag blue">Instruction de traitement</span>
+          <span class="tag blue">Namespace</span>
+        </div>
+
+        <div class="section-title">📍 Chemins absolus et relatifs</div>
+        <table class="schema-table">
+          <tr><th>Syntaxe</th><th>Signification</th></tr>
+          <tr><td>/</td><td>Racine du document</td></tr>
+          <tr><td>/A/B</td><td>Chemin absolu : B enfant de A enfant de la racine</td></tr>
+          <tr><td>//B</td><td>Tous les éléments B n'importe où dans le document</td></tr>
+          <tr><td>.</td><td>Nœud courant</td></tr>
+          <tr><td>..</td><td>Nœud parent</td></tr>
+          <tr><td>*</td><td>N'importe quel élément</td></tr>
+          <tr><td>@id</td><td>Attribut "id" du nœud courant</td></tr>
+        </table>
+
+        <div class="section-title">💡 Exemples XPath</div>
+        <div class="code-block"><span class="comment">-- Soit l'arbre : A/B/(C1,C2), A/D/(C3), etc. --</span>
+
+<span class="kw">/*</span>          → éléments A (enfants directs de la racine)
+<span class="kw">/*/*/C</span>      → éléments C à la profondeur 3
+<span class="kw">//C</span>         → TOUS les éléments C (n'importe où)
+<span class="kw">/*/B/C</span>      → C enfants de B enfants de la racine
+<span class="kw">//*</span>         → TOUS les éléments du document
+
+<span class="comment">-- Exemples avec document livres --</span>
+<span class="kw">/livres/livre</span>           → tous les livres
+<span class="kw">//titre</span>                  → tous les titres
+<span class="kw">/livres/livre/@id</span>       → attribut id des livres
+<span class="kw">//livre[1]</span>              → premier livre</div>
+
+        <div class="section-title">🎯 Pas de localisation</div>
+        <div class="def-box blue">
+          <div class="def-term">Syntaxe générale : axe::filtre[prédicat]</div>
+          <div class="def-text">Un pas de localisation est composé de : un <strong>axe</strong> (direction de navigation), un <strong>filtre de nœud</strong> (type/nom), et zéro ou plusieurs <strong>prédicats</strong> (conditions).</div>
+        </div>
+
+        <div class="section-title">🧭 Les axes XPath</div>
+        <table class="schema-table">
+          <tr><th>Axe</th><th>Abrégé</th><th>Description</th></tr>
+          <tr><td>child</td><td>(défaut)</td><td>Enfants directs du nœud courant</td></tr>
+          <tr><td>parent</td><td>..</td><td>Parent du nœud courant</td></tr>
+          <tr><td>ancestor</td><td>—</td><td>Tous les ancêtres (parents, grands-parents…)</td></tr>
+          <tr><td>descendant</td><td>//</td><td>Tous les descendants</td></tr>
+          <tr><td>self</td><td>.</td><td>Le nœud courant lui-même</td></tr>
+          <tr><td>following-sibling</td><td>—</td><td>Frères/sœurs suivants</td></tr>
+          <tr><td>preceding-sibling</td><td>—</td><td>Frères/sœurs précédents</td></tr>
+          <tr><td>attribute</td><td>@</td><td>Attributs du nœud courant</td></tr>
+        </table>
+
+        <div class="section-title">🔎 Filtres (tests de nœuds)</div>
+        <table class="schema-table">
+          <tr><th>Filtre</th><th>Signification</th></tr>
+          <tr><td>nom</td><td>Nœud avec ce nom d'élément</td></tr>
+          <tr><td>*</td><td>N'importe quel nœud élément</td></tr>
+          <tr><td>text()</td><td>Nœuds texte</td></tr>
+          <tr><td>comment()</td><td>Nœuds commentaire</td></tr>
+          <tr><td>node()</td><td>N'importe quel type de nœud</td></tr>
+        </table>
+
+        <div class="section-title">🏷️ Prédicats (conditions)</div>
+        <div class="code-block"><span class="comment">-- Syntaxe : chemin[condition] --</span>
+
+<span class="kw">//livre[1]</span>                 → premier livre
+<span class="kw">//livre[last()]</span>            → dernier livre
+<span class="kw">//livre[position()&lt;=3]</span>    → 3 premiers livres
+<span class="kw">//livre[@id]</span>               → livres ayant un attribut id
+<span class="kw">//livre[@id='001']</span>         → livre avec id='001'
+<span class="kw">//livre[prix > 20]</span>         → livres dont le prix > 20
+<span class="kw">//livre[titre='XML']</span>       → livres avec ce titre exact
+<span class="kw">//livre[contains(titre,'XML')]</span>  → titre contenant "XML"</div>
+
+        <div class="section-title">⚙️ Fonctions XPath utiles</div>
+        <table class="schema-table">
+          <tr><th>Fonction</th><th>Description</th></tr>
+          <tr><td>count(//livre)</td><td>Compte le nombre de nœuds</td></tr>
+          <tr><td>string(nœud)</td><td>Convertit en chaîne</td></tr>
+          <tr><td>contains(s, s2)</td><td>Vrai si s contient s2</td></tr>
+          <tr><td>starts-with(s, s2)</td><td>Vrai si s commence par s2</td></tr>
+          <tr><td>substring(s, début, lg)</td><td>Extrait une sous-chaîne</td></tr>
+          <tr><td>normalize-space(s)</td><td>Supprime les espaces superflus</td></tr>
+          <tr><td>sum(//prix)</td><td>Somme des valeurs numériques</td></tr>
+          <tr><td>position()</td><td>Position du nœud courant</td></tr>
+          <tr><td>last()</td><td>Dernier nœud dans le contexte</td></tr>
+        </table>
+
+        <div class="alert success">
+          ✅ <strong>Récap XPath :</strong> Chemin absolu (/A/B) pour accès précis | // pour chercher n'importe où | @ pour les attributs | [] pour filtrer avec des conditions | Les axes permettent de naviguer dans toutes les directions de l'arbre
+        </div>
+
+        <div class="alert info">
+          💡 <strong>XPath dans la pratique :</strong> XPath est utilisé dans XSLT (transformation de documents XML), XQuery (requêtes sur bases XML), et dans les langages de programmation (Java, Python, JavaScript) pour extraire des données de documents XML.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end chapters-grid xml -->
+</div>
+</section>
+
+</main>
+
+<footer>
+  <div style="margin-bottom:0.5rem;">📚 Fiches générées automatiquement · Université de Boumerdes</div>
+  <div style="color:#4a5070;">Dr RIAHLA · Sécurité Informatique &nbsp;|&nbsp; Prof. Amel Boustil · Données Semi-Structurées</div>
+</footer>
+
+<script>
+function toggle(header) {
+  const chapter = header.parentElement;
+  chapter.classList.toggle('open');
+}
+
+// Auto-open first chapter of each section on load
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.chapter:first-child .chapter-header').forEach(h => {
+    // do not auto open
+  });
+});
+</script>
+</body>
+</html>
